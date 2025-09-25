@@ -30,12 +30,16 @@ axiosInstance.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 // Handle expires token and refresh logic
-axios.interceptors.response.use(
+axiosInstance.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
     // Prevent infinite loop
-    if (error.response.status === 401 && !originalRequest._retry) {
+    console.log("Axios instance error ", error);
+    if (
+      (error.response.status === 500 || error.response.status === 401) &&
+      !originalRequest._retry
+    ) {
       if (isRefreshing) {
         return new Promise((resolve) => {
           subscribeTokenRefresh(() => resolve(axiosInstance(originalRequest)));

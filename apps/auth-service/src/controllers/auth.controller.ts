@@ -101,6 +101,8 @@ export const loginUser = async (
     if (!isMatch) {
       return next(new AuthError("Invalid email or password"));
     }
+    res.clearCookie("seller-access-token");
+    res.clearCookie("seller-refresh-token");
     // Generate refresh or access token
     const accessToken = jwt.sign(
       { id: user.id, role: "user" },
@@ -143,6 +145,7 @@ export const refreshToken = async (
       refreshToken,
       process.env.REFRESH_TOKEN_SECRET!
     ) as { id: string; role: string };
+    console.log("Refresh Token data", decoded);
     if (!decoded || !decoded.id) {
       new JsonWebTokenError("Forbidden Invalid refresh token.");
       return;
@@ -176,7 +179,7 @@ export const refreshToken = async (
     if (decoded.role === "user") {
       setCookie(res, "access_token", accessToken);
     } else if (decoded.role === "seller") {
-      setCookie(res, "seller_access_token", accessToken);
+      setCookie(res, "seller-access-token", accessToken);
     }
     res.status(201).json({ success: true });
   } catch (error) {
@@ -312,6 +315,8 @@ export const loginSeller = async (
     if (!isMatch) {
       return next(new ValidationError("Invalid email or password"));
     }
+    res.clearCookie("access_token");
+    res.clearCookie("refresh_token");
     const accessToken = jwt.sign(
       { id: seller.id, role: "seller" },
       process.env.ACCESS_TOKEN_SECRET!,

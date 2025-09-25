@@ -30,7 +30,7 @@ axiosInstance.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 // Handle expires token and refresh logic
-axios.interceptors.response.use(
+axiosInstance.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;

@@ -1,0 +1,82 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Images {
+  id        String @id @default(auto()) @map("_id") @db.ObjectId
+  file_id   String
+  file_url  String
+  userId    String? @unique @db.ObjectId
+  shopId    String? @unique @db.ObjectId
+  users     Users? @relation(fields: [userId], references: [id])
+  shops     Shops? @relation(fields: [userId], references: [id])
+}
+
+model Users {
+  id        String @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  email     String @unique
+  password  String?
+  following String[]
+  reviews   ShopReviews[]
+  avatar    Images?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ShopReviews {
+  id                String @id @default(auto()) @map("_id") @db.ObjectId
+  userId            String @db.ObjectId
+  shopId            String @db.ObjectId
+  user              Users @relation(fields: [userId], references: [id])
+  rating            Float
+  reviews           String?
+  shops             Shops @relation(fields: [shopId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Shops {
+  id                String @id @default(auto()) @map("_id") @db.ObjectId
+  name              String
+  bio               String?
+  category          String
+  avatar            Images?
+  coverBanner       String?
+  address           String
+  opening_hours     String?
+  website           String?
+  socialLinks       Json[]
+  ratings           Float @default(0)
+  reviews           ShopReviews[]
+  sellerId          String @unique @db.ObjectId
+  sellers           Sellers @relation(fields: [sellerId], references: [id])
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model Sellers {
+  id                String @id @default(auto()) @map("_id") @db.ObjectId
+  name              String
+  email             String @unique 
+  phone_number      String
+  country           String
+  password          String
+  stripeId          String?
+  shops             Shops?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+// Product Model

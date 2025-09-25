@@ -91,6 +91,12 @@ const CreateProductPage = () => {
         </div>
       </div>
       {/* Right side form inputs */}
+      <div className="m:w-[65%]">
+        <div className="w-full flex gap-6">
+          {/* Product title input */}
+          <div className="w-2/4"></div>
+        </div>
+      </div>
     </form>
   );
 };
